@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import antrumLogoIcon from "../assets/antrum-logo-icon.jpeg";
+import founderPhoto from "../assets/founder-photo.jpeg";
 import {
   PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip,
 } from "recharts";
@@ -223,8 +225,8 @@ export default function IESDPDashboard() {
       {/* Sidebar */}
       <aside className="w-[236px] shrink-0 bg-[#0B1526] flex flex-col">
         <div className="px-5 py-5 flex items-center gap-3 border-b border-white/5">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center shrink-0">
-            <Zap size={18} className="text-white" fill="white" />
+          <div className="w-9 h-9 rounded-xl overflow-hidden bg-white shrink-0 ring-1 ring-white/10">
+            <img src={antrumLogoIcon} alt="Antrum Energy" className="w-full h-full object-cover" />
           </div>
           <div className="min-w-0">
             <p className="text-white font-bold text-sm leading-tight tracking-tight">IESDP</p>
@@ -244,7 +246,9 @@ export default function IESDPDashboard() {
         </nav>
 
         <div className="px-5 py-4 border-t border-white/5 flex items-center gap-2">
-          <Zap size={14} className="text-blue-400" />
+          <div className="w-5 h-5 rounded overflow-hidden shrink-0">
+            <img src={antrumLogoIcon} alt="" className="w-full h-full object-cover" />
+          </div>
           <div>
             <p className="text-[11px] font-semibold text-slate-300 leading-tight">Antrum Energy</p>
             <p className="text-[9px] text-slate-500 leading-tight">Trilemma &middot; v1.0.0</p>
@@ -282,8 +286,8 @@ export default function IESDPDashboard() {
             </button>
             <div className="w-px h-6 bg-slate-200" />
             <div className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-violet-500 flex items-center justify-center text-white text-xs font-bold">
-                LA
+              <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 ring-2 ring-slate-100">
+                <img src={founderPhoto} alt="Lawal Abdulganiyu" className="w-full h-full object-cover object-top" />
               </div>
               <div className="hidden md:block">
                 <p className="text-xs font-semibold text-slate-800 leading-tight">Lawal Abdulganiyu</p>
