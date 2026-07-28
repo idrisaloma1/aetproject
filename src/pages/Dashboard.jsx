@@ -484,7 +484,7 @@ export default function IESDPDashboard() {
         </main>
 
         <footer className="shrink-0 border-t border-slate-200 bg-white px-6 py-3">
-          <p className="text-[10.5px] text-slate-400 text-center leading-relaxed">
+          <p className="text-[10.5px] text-black font-medium text-center leading-relaxed">
             © 2026 Antrum Energy Trilemma Ltd. All rights reserved. The IESDP and its underlying methodologies, software and engineering workflows are proprietary.
           </p>
         </footer>
