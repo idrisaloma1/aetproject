@@ -115,7 +115,7 @@ function fmtK(n) {
 
 /* --------------------------------- pieces ---------------------------------- */
 
-function NavGroup({ title, items, active, setActive }) {
+function NavGroup({ title, items, active, setActive, notify }) {
   return (
     <div className="mb-6">
       {title && (
@@ -129,7 +129,7 @@ function NavGroup({ title, items, active, setActive }) {
           return (
             <button
               key={item.label}
-              onClick={() => setActive(item.label)}
+              onClick={() => { setActive(item.label); notify(); }}
               className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors group ${
                 isActive
                   ? "bg-blue-600/15 text-white ring-1 ring-blue-500/40"
@@ -216,9 +216,29 @@ function DonutLegend({ data, centerValue, centerLabel }) {
 
 /* ---------------------------------- app ------------------------------------ */
 
+function Toast({ show }) {
+  return (
+    <div
+      className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 ${
+        show ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3 pointer-events-none"
+      }`}
+    >
+      <div className="flex items-center gap-2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg">
+        Module under development
+      </div>
+    </div>
+  );
+}
+
 export default function IESDPDashboard() {
   const [active, setActive] = useState("Dashboard");
   const [dark, setDark] = useState(false);
+  const [toast, setToast] = useState(false);
+  const notify = () => {
+    setToast(true);
+    clearTimeout(notify._t);
+    notify._t = setTimeout(() => setToast(false), 2200);
+  };
 
   return (
     <div className="w-full h-full min-h-[820px] bg-slate-50 flex text-slate-900 font-sans">
@@ -239,10 +259,10 @@ export default function IESDPDashboard() {
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4">
-          <NavGroup items={[{ icon: LayoutDashboard, label: "Dashboard" }]} active={active} setActive={setActive} />
-          <NavGroup title="Project Workflow" items={nav.workflow} active={active} setActive={setActive} />
-          <NavGroup title="Platform" items={nav.platform} active={active} setActive={setActive} />
-          <NavGroup title="Admin" items={nav.admin} active={active} setActive={setActive} />
+          <NavGroup items={[{ icon: LayoutDashboard, label: "Dashboard" }]} active={active} setActive={setActive} notify={notify} />
+          <NavGroup title="Project Workflow" items={nav.workflow} active={active} setActive={setActive} notify={notify} />
+          <NavGroup title="Platform" items={nav.platform} active={active} setActive={setActive} notify={notify} />
+          <NavGroup title="Admin" items={nav.admin} active={active} setActive={setActive} notify={notify} />
         </nav>
 
         <div className="px-5 py-4 border-t border-white/5 flex items-center gap-2">
@@ -274,11 +294,11 @@ export default function IESDPDashboard() {
                 className="bg-transparent text-xs outline-none placeholder:text-slate-400 w-full"
               />
             </div>
-            <button className="relative w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center">
+            <button onClick={notify} className="relative w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center">
               <Bell size={16} className="text-slate-500" />
               <span className="absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[8px] font-bold flex items-center justify-center">3</span>
             </button>
-            <button className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center">
+            <button onClick={notify} className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center">
               <CircleHelp size={16} className="text-slate-500" />
             </button>
             <button onClick={() => setDark((d) => !d)} className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center">
@@ -294,7 +314,7 @@ export default function IESDPDashboard() {
                 <p className="text-[10px] text-slate-400 leading-tight">Founder &amp; Engineer</p>
               </div>
             </div>
-            <button className="ml-1 flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 transition-colors text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg">
+            <button onClick={notify} className="ml-1 flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 transition-colors text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg">
               <Plus size={14} /> New Project <ChevronDown size={12} />
             </button>
           </div>
@@ -321,7 +341,7 @@ export default function IESDPDashboard() {
             <div className="bg-white rounded-2xl ring-1 ring-slate-200/70 p-5">
               <div className="flex items-center justify-between mb-1">
                 <h3 className="font-semibold text-sm text-slate-900">Portfolio Overview</h3>
-                <span className="text-[11px] text-slate-400 flex items-center gap-1">This Year <ChevronDown size={12} /></span>
+                <button onClick={notify} className="text-[11px] text-slate-400 flex items-center gap-1">This Year <ChevronDown size={12} /></button>
               </div>
               <p className="text-[11px] text-slate-400 mb-4">Total Projects by Type</p>
               <DonutLegend data={portfolioMix} centerValue="12" centerLabel="Projects" />
@@ -330,7 +350,7 @@ export default function IESDPDashboard() {
             <div className="bg-white rounded-2xl ring-1 ring-slate-200/70 p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold text-sm text-slate-900">Energy Savings (kWh/yr)</h3>
-                <span className="text-[11px] text-slate-400 flex items-center gap-1">This Year <ChevronDown size={12} /></span>
+                <button onClick={notify} className="text-[11px] text-slate-400 flex items-center gap-1">This Year <ChevronDown size={12} /></button>
               </div>
               <ResponsiveContainer width="100%" height={190}>
                 <BarChart data={savingsByProject} barCategoryGap="28%">
@@ -358,7 +378,7 @@ export default function IESDPDashboard() {
             <div className="bg-white rounded-2xl ring-1 ring-slate-200/70 p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold text-sm text-slate-900">Savings Breakdown</h3>
-                <span className="text-[11px] text-slate-400 flex items-center gap-1">This Year <ChevronDown size={12} /></span>
+                <button onClick={notify} className="text-[11px] text-slate-400 flex items-center gap-1">This Year <ChevronDown size={12} /></button>
               </div>
               <DonutLegend data={savingsBreakdown} centerValue="2.45" centerLabel="GWh/yr" />
             </div>
@@ -369,14 +389,14 @@ export default function IESDPDashboard() {
             <div className="xl:col-span-1 bg-white rounded-2xl ring-1 ring-slate-200/70 p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold text-sm text-slate-900">Project Status</h3>
-                <span className="text-[11px] text-blue-600 font-medium cursor-pointer">View All</span>
+                <button onClick={notify} className="text-[11px] text-blue-600 font-medium">View All</button>
               </div>
               <div className="space-y-4">
                 {projects.map((p) => (
                   <div key={p.name} className="pb-3 border-b border-slate-100 last:border-0 last:pb-0">
                     <div className="flex items-center justify-between mb-1.5">
                       <p className="text-xs font-medium text-slate-800 truncate pr-2">{p.name}</p>
-                      <MoreVertical size={13} className="text-slate-300 shrink-0" />
+                      <button onClick={notify} className="shrink-0"><MoreVertical size={13} className="text-slate-300" /></button>
                     </div>
                     <div className="flex items-center gap-2 mb-1.5">
                       <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${statusStyle[p.status]}`}>
@@ -398,7 +418,7 @@ export default function IESDPDashboard() {
             <div className="xl:col-span-1 bg-white rounded-2xl ring-1 ring-slate-200/70 p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold text-sm text-slate-900">Recent Activity</h3>
-                <span className="text-[11px] text-blue-600 font-medium cursor-pointer">View All</span>
+                <button onClick={notify} className="text-[11px] text-blue-600 font-medium">View All</button>
               </div>
               <div className="space-y-4">
                 {activity.map((a, i) => (
@@ -419,7 +439,7 @@ export default function IESDPDashboard() {
             <div className="xl:col-span-1 bg-white rounded-2xl ring-1 ring-slate-200/70 p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold text-sm text-slate-900">AI Insights</h3>
-                <span className="text-[11px] text-blue-600 font-medium cursor-pointer">View All</span>
+                <button onClick={notify} className="text-[11px] text-blue-600 font-medium">View All</button>
               </div>
               <div className="space-y-3">
                 <div className="rounded-xl bg-gradient-to-br from-blue-50 to-cyan-50 ring-1 ring-blue-100 p-4">
@@ -462,7 +482,15 @@ export default function IESDPDashboard() {
             ))}
           </div>
         </main>
+
+        <footer className="shrink-0 border-t border-slate-200 bg-white px-6 py-3">
+          <p className="text-[10.5px] text-slate-400 text-center leading-relaxed">
+            © 2026 Antrum Energy Trilemma Ltd. All rights reserved. The IESDP and its underlying methodologies, software and engineering workflows are proprietary.
+          </p>
+        </footer>
       </div>
+
+      <Toast show={toast} />
     </div>
   );
 }

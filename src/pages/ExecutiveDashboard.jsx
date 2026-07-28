@@ -187,7 +187,7 @@ const quickActions = [
 
 /* --------------------------------- pieces ----------------------------------- */
 
-function NavGroup({ title, items, active, setActive }) {
+function NavGroup({ title, items, active, setActive, notify }) {
   return (
     <div className="mb-5">
       <p className="px-3 mb-1.5 text-[10px] font-semibold tracking-widest text-slate-500 uppercase">{title}</p>
@@ -197,7 +197,7 @@ function NavGroup({ title, items, active, setActive }) {
           return (
             <button
               key={item.label}
-              onClick={() => setActive(item.label)}
+              onClick={() => { setActive(item.label); notify(); }}
               className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[13px] transition-colors group ${
                 isActive ? "bg-blue-600/15 text-white ring-1 ring-blue-500/40" : "text-slate-300 hover:bg-white/5 hover:text-white"
               }`}
@@ -215,7 +215,7 @@ function NavGroup({ title, items, active, setActive }) {
   );
 }
 
-function RadialKpi({ label, value, display, unit, sub, link, color, track }) {
+function RadialKpi({ label, value, display, unit, sub, link, color, track, notify }) {
   const r = 26, c = 2 * Math.PI * r;
   const offset = c - (value / 100) * c;
   return (
@@ -226,7 +226,7 @@ function RadialKpi({ label, value, display, unit, sub, link, color, track }) {
           {display}<span className="text-sm font-medium text-slate-400 ml-0.5">{unit}</span>
         </p>
         <p className="text-[11px] text-slate-400 mt-1">{sub}</p>
-        <button className="text-[11px] font-medium mt-1.5 flex items-center gap-1" style={{ color }}>
+        <button onClick={notify} className="text-[11px] font-medium mt-1.5 flex items-center gap-1" style={{ color }}>
           {link} <ArrowRight size={10} />
         </button>
       </div>
@@ -253,10 +253,31 @@ function ScoreStars({ score }) {
   );
 }
 
+function Toast({ show }) {
+  return (
+    <div
+      className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 ${
+        show ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3 pointer-events-none"
+      }`}
+    >
+      <div className="flex items-center gap-2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg">
+        <AlertTriangle size={13} className="text-amber-400" />
+        Module under development
+      </div>
+    </div>
+  );
+}
+
 /* ---------------------------------- app ------------------------------------- */
 
 export default function ExecutiveDashboard() {
   const [active, setActive] = useState("Executive Dashboard");
+  const [toast, setToast] = useState(false);
+  const notify = () => {
+    setToast(true);
+    clearTimeout(notify._t);
+    notify._t = setTimeout(() => setToast(false), 2200);
+  };
 
   return (
     <div className="w-full h-full min-h-[900px] bg-slate-50 flex text-slate-900 font-sans">
@@ -285,7 +306,7 @@ export default function ExecutiveDashboard() {
             </button>
           </div>
           {navGroups.map((g) => (
-            <NavGroup key={g.title} title={g.title} items={g.items} active={active} setActive={setActive} />
+            <NavGroup key={g.title} title={g.title} items={g.items} active={active} setActive={setActive} notify={notify} />
           ))}
         </nav>
 
@@ -313,12 +334,12 @@ export default function ExecutiveDashboard() {
               <Search size={14} className="text-slate-400" />
               <input placeholder="Search projects, analysis, reports..." className="bg-transparent text-xs outline-none placeholder:text-slate-400 w-full" />
             </div>
-            <button className="relative w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center">
+            <button onClick={notify} className="relative w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center">
               <Bell size={16} className="text-slate-500" />
               <span className="absolute top-1.5 right-1.5 w-3.5 h-3.5 rounded-full bg-rose-500 text-white text-[8px] font-bold flex items-center justify-center">3</span>
             </button>
-            <button className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center"><CircleHelp size={16} className="text-slate-500" /></button>
-            <button className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center"><Sun size={16} className="text-slate-500" /></button>
+            <button onClick={notify} className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center"><CircleHelp size={16} className="text-slate-500" /></button>
+            <button onClick={notify} className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center"><Sun size={16} className="text-slate-500" /></button>
             <div className="w-px h-6 bg-slate-200" />
             <div className="flex items-center gap-2">
               <div className="w-9 h-9 rounded-full overflow-hidden shrink-0 ring-2 ring-slate-100">
@@ -329,7 +350,7 @@ export default function ExecutiveDashboard() {
                 <p className="text-[10px] text-slate-400 leading-tight">Founder &amp; Engineer</p>
               </div>
             </div>
-            <button className="ml-1 flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 transition-colors text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg">
+            <button onClick={notify} className="ml-1 flex items-center gap-1.5 bg-blue-600 hover:bg-blue-700 transition-colors text-white text-xs font-semibold px-3.5 py-2.5 rounded-lg">
               <Plus size={14} /> New Project <ChevronDown size={12} />
             </button>
           </div>
@@ -339,7 +360,7 @@ export default function ExecutiveDashboard() {
           {/* Readiness KPIs + Alerts */}
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-5">
             <div className="xl:col-span-3 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-              {readinessKpis.map((k) => <RadialKpi key={k.label} {...k} />)}
+              {readinessKpis.map((k) => <RadialKpi key={k.label} {...k} notify={notify} />)}
             </div>
             <div className="bg-white rounded-2xl ring-1 ring-slate-200/70 p-4">
               <div className="flex items-center justify-between mb-3">
@@ -356,7 +377,7 @@ export default function ExecutiveDashboard() {
                   </div>
                 ))}
               </div>
-              <button className="text-[11px] text-blue-600 font-medium mt-3">View all alerts &rarr;</button>
+              <button onClick={notify} className="text-[11px] text-blue-600 font-medium mt-3">View all alerts &rarr;</button>
             </div>
           </div>
 
@@ -365,7 +386,7 @@ export default function ExecutiveDashboard() {
             <div className="bg-white rounded-2xl ring-1 ring-slate-200/70 p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold text-sm text-slate-900">Project Overview</h3>
-                <span className="text-[11px] text-slate-400 flex items-center gap-1">This Year <ChevronDown size={12} /></span>
+                <button onClick={notify} className="text-[11px] text-slate-400 flex items-center gap-1">This Year <ChevronDown size={12} /></button>
               </div>
               <div className="grid grid-cols-2 gap-3 mb-4">
                 <div><p className="text-lg font-bold text-slate-900">12</p><p className="text-[10px] text-slate-400">Active Projects</p></div>
@@ -397,7 +418,7 @@ export default function ExecutiveDashboard() {
                   ))}
                 </div>
               </div>
-              <button className="text-[11px] text-blue-600 font-medium mt-4">View all projects &rarr;</button>
+              <button onClick={notify} className="text-[11px] text-blue-600 font-medium mt-4">View all projects &rarr;</button>
             </div>
 
             <div className="bg-white rounded-2xl ring-1 ring-slate-200/70 p-5">
@@ -421,8 +442,8 @@ export default function ExecutiveDashboard() {
                 </div>
               </div>
               <div className="flex gap-2">
-                <button className="flex-1 text-[11px] font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-2">View full analysis</button>
-                <button className="flex-1 text-[11px] font-semibold border border-slate-200 text-slate-600 rounded-lg py-2 flex items-center justify-center gap-1">
+                <button onClick={notify} className="flex-1 text-[11px] font-semibold bg-blue-600 hover:bg-blue-700 text-white rounded-lg py-2">View full analysis</button>
+                <button onClick={notify} className="flex-1 text-[11px] font-semibold border border-slate-200 text-slate-600 rounded-lg py-2 flex items-center justify-center gap-1">
                   <Lightbulb size={12} /> Why this recommendation?
                 </button>
               </div>
@@ -431,7 +452,7 @@ export default function ExecutiveDashboard() {
             <div className="bg-white rounded-2xl ring-1 ring-slate-200/70 p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-semibold text-sm text-slate-900">Savings & Performance Trend</h3>
-                <span className="text-[11px] text-slate-400 flex items-center gap-1">This Year <ChevronDown size={12} /></span>
+                <button onClick={notify} className="text-[11px] text-slate-400 flex items-center gap-1">This Year <ChevronDown size={12} /></button>
               </div>
               <ResponsiveContainer width="100%" height={190}>
                 <LineChart data={trend}>
@@ -443,7 +464,7 @@ export default function ExecutiveDashboard() {
                   <Line type="monotone" dataKey="gbp" name="Cost Savings (£)" stroke="#10B981" strokeWidth={2} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
-              <button className="text-[11px] text-blue-600 font-medium mt-1">View performance analytics &rarr;</button>
+              <button onClick={notify} className="text-[11px] text-blue-600 font-medium mt-1">View performance analytics &rarr;</button>
             </div>
           </div>
 
@@ -478,7 +499,7 @@ export default function ExecutiveDashboard() {
                   ))}
                 </tbody>
               </table>
-              <button className="text-[11px] text-blue-600 font-medium mt-3">Compare all scenarios &rarr;</button>
+              <button onClick={notify} className="text-[11px] text-blue-600 font-medium mt-3">Compare all scenarios &rarr;</button>
             </div>
 
             <div className="bg-white rounded-2xl ring-1 ring-slate-200/70 p-5">
@@ -508,7 +529,7 @@ export default function ExecutiveDashboard() {
                   ))}
                 </div>
               </div>
-              <button className="text-[11px] text-blue-600 font-medium mt-3">View compliance dashboard &rarr;</button>
+              <button onClick={notify} className="text-[11px] text-blue-600 font-medium mt-3">View compliance dashboard &rarr;</button>
             </div>
 
             <div className="bg-white rounded-2xl ring-1 ring-slate-200/70 p-5">
@@ -522,7 +543,7 @@ export default function ExecutiveDashboard() {
                   </div>
                 ))}
               </div>
-              <button className="text-[11px] text-blue-600 font-medium mt-3">View full audit trail &rarr;</button>
+              <button onClick={notify} className="text-[11px] text-blue-600 font-medium mt-3">View full audit trail &rarr;</button>
             </div>
           </div>
 
@@ -578,7 +599,7 @@ export default function ExecutiveDashboard() {
                   </div>
                 ))}
               </div>
-              <button className="text-[11px] text-blue-600 font-medium mt-4">View digital twin &rarr;</button>
+              <button onClick={notify} className="text-[11px] text-blue-600 font-medium mt-4">View digital twin &rarr;</button>
             </div>
 
             <div className="bg-white rounded-2xl ring-1 ring-slate-200/70 p-5 flex flex-col gap-4">
@@ -586,7 +607,7 @@ export default function ExecutiveDashboard() {
                 <h3 className="font-semibold text-sm text-slate-900 mb-3">Quick Actions</h3>
                 <div className="grid grid-cols-2 gap-2">
                   {quickActions.map((a) => (
-                    <button key={a.label} className="flex flex-col items-center gap-1.5 rounded-xl border border-slate-200 py-3 hover:bg-slate-50 transition-colors">
+                    <button key={a.label} onClick={notify} className="flex flex-col items-center gap-1.5 rounded-xl border border-slate-200 py-3 hover:bg-slate-50 transition-colors">
                       <a.icon size={16} className="text-blue-600" />
                       <span className="text-[10px] font-medium text-slate-600 text-center leading-tight">{a.label}</span>
                     </button>
@@ -608,7 +629,15 @@ export default function ExecutiveDashboard() {
             </div>
           </div>
         </main>
+
+        <footer className="shrink-0 border-t border-slate-200 bg-white px-6 py-3">
+          <p className="text-[10.5px] text-slate-400 text-center leading-relaxed">
+            © 2026 Antrum Energy Trilemma Ltd. All rights reserved. The IESDP and its underlying methodologies, software and engineering workflows are proprietary.
+          </p>
+        </footer>
       </div>
+
+      <Toast show={toast} />
     </div>
   );
 }

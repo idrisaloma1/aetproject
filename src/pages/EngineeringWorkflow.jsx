@@ -186,6 +186,12 @@ export default function EngineeringWorkflowWizard() {
   const [furthest, setFurthest] = useState(0);
   const [form, setForm] = useState(initialForm);
   const [submitted, setSubmitted] = useState(false);
+  const [toast, setToast] = useState(false);
+  const notify = () => {
+    setToast(true);
+    clearTimeout(notify._t);
+    notify._t = setTimeout(() => setToast(false), 2200);
+  };
 
   const update = (section, key, value) =>
     setForm((f) => ({ ...f, [section]: { ...f[section], [key]: value } }));
@@ -214,13 +220,13 @@ export default function EngineeringWorkflowWizard() {
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button className="flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-700 px-3 py-2 rounded-lg hover:bg-slate-100">
+          <button onClick={notify} className="flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-700 px-3 py-2 rounded-lg hover:bg-slate-100">
             <Save size={14} /> Save Draft
           </button>
-          <button className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center">
+          <button onClick={notify} className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center">
             <Bell size={16} className="text-slate-500" />
           </button>
-          <button className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center">
+          <button onClick={notify} className="w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center">
             <CircleHelp size={16} className="text-slate-500" />
           </button>
         </div>
@@ -493,6 +499,28 @@ export default function EngineeringWorkflowWizard() {
           )}
         </footer>
       )}
+
+      <footer className="shrink-0 border-t border-slate-200 bg-white px-6 py-3">
+        <p className="text-[10.5px] text-slate-400 text-center leading-relaxed">
+          © 2026 Antrum Energy Trilemma Ltd. All rights reserved. The IESDP and its underlying methodologies, software and engineering workflows are proprietary.
+        </p>
+      </footer>
+
+      <Toast show={toast} />
+    </div>
+  );
+}
+
+function Toast({ show }) {
+  return (
+    <div
+      className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transition-all duration-300 ${
+        show ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3 pointer-events-none"
+      }`}
+    >
+      <div className="flex items-center gap-2 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg">
+        Module under development
+      </div>
     </div>
   );
 }
